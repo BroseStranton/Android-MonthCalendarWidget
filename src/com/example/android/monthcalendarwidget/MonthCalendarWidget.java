@@ -140,6 +140,7 @@ public class MonthCalendarWidget extends AppWidgetProvider {
         int todayYear = cal.get(Calendar.YEAR);
         int thisMonth;
         if (!mini) {
+
             thisMonth = sp.getInt(PREF_MONTH, cal.get(Calendar.MONTH));
             int thisYear = sp.getInt(PREF_YEAR, cal.get(Calendar.YEAR));
             cal.set(Calendar.DAY_OF_MONTH, 1);
@@ -154,10 +155,12 @@ public class MonthCalendarWidget extends AppWidgetProvider {
         if (!mini) {
             cal.set(Calendar.DAY_OF_MONTH, 1);
             int monthStartDayOfWeek = cal.get(Calendar.DAY_OF_WEEK);
-            cal.add(Calendar.DAY_OF_MONTH, 1 - monthStartDayOfWeek);
+            int offset = (monthStartDayOfWeek + 5) % 7; // 0 si lundi, 6 si dimanche
+            cal.add(Calendar.DAY_OF_MONTH, -offset);
         } else {
             int todayDayOfWeek = cal.get(Calendar.DAY_OF_WEEK);
-            cal.add(Calendar.DAY_OF_MONTH, 1 - todayDayOfWeek);
+            int offset = (todayDayOfWeek + 5) % 7; // 0 si lundi, 6 si dimanche
+            cal.add(Calendar.DAY_OF_MONTH, -offset);
         }
 
         rv.removeAllViews(R.id.calendar);
@@ -166,7 +169,10 @@ public class MonthCalendarWidget extends AppWidgetProvider {
                 R.layout.row_header);
         DateFormatSymbols dfs = DateFormatSymbols.getInstance();
         String[] weekdays = dfs.getShortWeekdays();
-        for (int day = Calendar.SUNDAY; day <= Calendar.SATURDAY; day++) {
+        int[] dayOrder = {
+                Calendar.MONDAY, Calendar.TUESDAY, Calendar.WEDNESDAY,
+                Calendar.THURSDAY, Calendar.FRIDAY, Calendar.SATURDAY, Calendar.SUNDAY };
+        for (int day : dayOrder) {
             RemoteViews dayRv = new RemoteViews(context.getPackageName(), R.layout.cell_header);
             dayRv.setTextViewText(android.R.id.text1, weekdays[day]);
             headerRowRv.addView(R.id.row_container, dayRv);
